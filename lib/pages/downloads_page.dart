@@ -16,7 +16,7 @@ class DownloadsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PageTheme(
-      accentColor: const Color.fromARGB(255, 199, 143, 30),
+      accentColor: _accentColor,
       child: Builder(
         builder: (context) {
           final controller = Get.find<DownloadController>();
