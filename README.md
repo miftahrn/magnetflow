@@ -26,13 +26,16 @@ flutter test
 - Profil, preferensi tema, serta masukan praktikum disimpan lokal melalui
   SharedPreferences.
 - Tema gelap media manager menjadi pilihan awal; pengguna tetap dapat
-  mengubahnya dari Profil.
+  mengubahnya dari Profil. Palet visual memiliki nilai `_accentColor` di
+  masing-masing file halaman, sehingga dapat dimodifikasi per halaman saat
+  live coding.
 - Jelajah menggunakan Internet Archive Advanced Search dan metadata berkas.
   Jika API tidak tersedia, katalog sampel berlabel jelas tetap dapat digunakan.
   Lisensi tiap item harus diperiksa pada sumbernya.
 - Network Spots memakai lokasi perangkat, OpenStreetMap, dan Overpass API.
   Informasi Wi-Fi ditampilkan hanya bila tag internet tersedia pada data OSM;
-  ketersediaan aktual tidak dijamin.
+  ketersediaan aktual tidak dijamin. Pencarian mencoba endpoint Overpass Asia
+  lebih dahulu, lalu beberapa endpoint cadangan.
 - Notifikasi lokal meminta izin Android saat pengguna mencoba mengirim notifikasi.
 
 ## Demonstrasi praktikum
@@ -44,6 +47,11 @@ flutter test
    Riwayat.
 4. Uji perubahan nama/tema dan simpan masukan pada Profil.
 5. Berikan izin lokasi untuk melihat peta Network Spots.
+
+Untuk live coding tema, ubah `_accentColor` pada file di `lib/pages/` yang
+ingin didemonstrasikan. Nilai itu hanya memengaruhi halaman tersebut; warna
+latar terang/gelap juga dapat diatur lewat `lightSurfaceColor` dan
+`darkSurfaceColor` pada `PageTheme`.
 
 Untuk Android, manifest memerlukan Internet, lokasi coarse/fine, dan notifikasi.
 Peta dan API memerlukan koneksi internet. Tes unit tidak menguji plugin Android;

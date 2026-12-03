@@ -27,7 +27,7 @@ void main() {
       final service = NetworkSpotService(
         client: MockClient((request) async {
           requests.add(request);
-          if (request.url.host == 'overpass-api.de') {
+          if (request.url.host == 'ovp.dresel.systems') {
             return http.Response('temporarily unavailable', 502);
           }
           return http.Response(
@@ -56,11 +56,15 @@ void main() {
       expect(requests, hasLength(2));
       expect(requests[0].method, 'POST');
       expect(requests.map((request) => request.url.host), [
+        'ovp.dresel.systems',
         'overpass-api.de',
-        'overpass.kumi.systems',
+      ]);
+      expect(requests.map((request) => request.url.path), [
+        '/api-as/interpreter',
+        '/api/interpreter',
       ]);
       for (final request in requests) {
-        expect(request.url.path, '/api/interpreter');
+        expect(request.url.path, contains('/interpreter'));
         expect(request.headers['user-agent'], contains('MagnetFlowLite'));
         expect(request.headers['accept'], 'application/json');
         expect(
@@ -68,9 +72,9 @@ void main() {
           startsWith('application/x-www-form-urlencoded'),
         );
         expect(request.bodyFields.keys, ['data']);
-        expect(request.bodyFields['data'], contains('[out:json][timeout:20]'));
+        expect(request.bodyFields['data'], contains('[out:json][timeout:15]'));
         expect(request.bodyFields['data'], contains('amenity~"cafe|library'));
-        expect(request.bodyFields['data'], contains('out center tags;'));
+        expect(request.bodyFields['data'], contains('out center tags 30;'));
       }
       expect(spots.single.name, 'Example Cafe');
       expect(spots.single.wifi, isTrue);

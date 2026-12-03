@@ -5,130 +5,142 @@ import 'package:get/get.dart';
 import '../controllers/download_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../data/services/notification_service.dart';
+import '../widgets/page_theme.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
+  static const _accentColor = Color(0xFF00B8D9);
+
   @override
   Widget build(BuildContext context) {
-    final settings = Get.find<SettingsController>();
-    final downloads = Get.find<DownloadController>();
-    return Obx(
-      () => ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-        children: [
-          Text(
-            'Profil & pengaturan',
-            style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 18),
-          Card(
-            child: ListTile(
-              contentPadding: const EdgeInsets.all(16),
-              leading: CircleAvatar(
-                radius: 28,
-                child: Text(_initials(settings.displayName.value)),
-              ),
-              title: Text(
-                settings.displayName.value,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              subtitle: const Text('MagnetFlow Lite · Praktikum'),
-              trailing: IconButton(
-                tooltip: 'Ubah nama',
-                onPressed: () => _editName(context, settings),
-                icon: const Icon(Icons.edit_outlined),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: Column(
+    return PageTheme(
+      accentColor: _accentColor,
+      child: Builder(
+        builder: (context) {
+          final settings = Get.find<SettingsController>();
+          final downloads = Get.find<DownloadController>();
+          return Obx(
+            () => ListView(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
               children: [
-                SwitchListTile(
-                  secondary: const Icon(Icons.dark_mode_outlined),
-                  title: const Text('Tema gelap'),
-                  value: settings.isDark.value,
-                  onChanged: settings.setDarkTheme,
+                Text(
+                  'Profil & pengaturan',
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.w800),
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.notifications_active_outlined),
-                  title: const Text('Uji notifikasi'),
-                  subtitle: const Text(
-                    'Meminta izin notifikasi bila diperlukan',
+                const SizedBox(height: 18),
+                Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.all(16),
+                    leading: CircleAvatar(
+                      radius: 28,
+                      child: Text(_initials(settings.displayName.value)),
+                    ),
+                    title: Text(
+                      settings.displayName.value,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: const Text('MagnetFlow Lite · Praktikum'),
+                    trailing: IconButton(
+                      tooltip: 'Ubah nama',
+                      onPressed: () => _editName(context, settings),
+                      icon: const Icon(Icons.edit_outlined),
+                    ),
                   ),
-                  onTap: () => _testNotification(context),
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.history),
-                  title: const Text('Bersihkan riwayat'),
-                  subtitle: const Text(
-                    'Hapus item selesai, dibatalkan, dan gagal',
-                  ),
-                  onTap: () => _clearHistory(context, downloads),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.info_outline),
-                  title: const Text('Tentang MagnetFlow Lite'),
-                  subtitle: const Text(
-                    'Versi 1.0.0 · Semua unduhan hanya simulasi',
-                  ),
-                  onTap: () => showAboutDialog(
-                    context: context,
-                    applicationName: 'MagnetFlow Lite',
-                    applicationVersion: '1.0.0',
-                    applicationIcon: const Icon(Icons.bolt),
-                    children: const [
-                      Text(
-                        'Aplikasi praktikum untuk belajar Flutter, state, API, database, notifikasi, dan lokasi. Tidak mengunduh file sungguhan.',
+                const SizedBox(height: 12),
+                Card(
+                  child: Column(
+                    children: [
+                      SwitchListTile(
+                        secondary: const Icon(Icons.dark_mode_outlined),
+                        title: const Text('Tema gelap'),
+                        value: settings.isDark.value,
+                        onChanged: settings.setDarkTheme,
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(
+                          Icons.notifications_active_outlined,
+                        ),
+                        title: const Text('Uji notifikasi'),
+                        subtitle: const Text(
+                          'Meminta izin notifikasi bila diperlukan',
+                        ),
+                        onTap: () => _testNotification(context),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.history),
+                        title: const Text('Bersihkan riwayat'),
+                        subtitle: const Text(
+                          'Hapus item selesai, dibatalkan, dan gagal',
+                        ),
+                        onTap: () => _clearHistory(context, downloads),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.info_outline),
+                        title: const Text('Tentang MagnetFlow Lite'),
+                        subtitle: const Text(
+                          'Versi 1.0.0 · Semua unduhan hanya simulasi',
+                        ),
+                        onTap: () => showAboutDialog(
+                          context: context,
+                          applicationName: 'MagnetFlow Lite',
+                          applicationVersion: '1.0.0',
+                          applicationIcon: const Icon(Icons.bolt),
+                          children: const [
+                            Text(
+                              'Aplikasi praktikum untuk belajar Flutter, state, API, database, notifikasi, dan lokasi. Tidak mengunduh file sungguhan.',
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Umpan balik praktikum',
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Umpan balik praktikum',
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    Text('${settings.feedbackEntries.length} tersimpan'),
+                  ],
                 ),
-              ),
-              Text('${settings.feedbackEntries.length} tersimpan'),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Masukan disimpan lokal di perangkat, tidak dikirim ke server.',
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: () => _feedbackDialog(context, settings),
-                      icon: const Icon(Icons.rate_review_outlined),
-                      label: const Text('Kirim masukan'),
+                const SizedBox(height: 8),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Masukan disimpan lokal di perangkat, tidak dikirim ke server.',
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: () => _feedbackDialog(context, settings),
+                            icon: const Icon(Icons.rate_review_outlined),
+                            label: const Text('Kirim masukan'),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }

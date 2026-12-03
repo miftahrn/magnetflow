@@ -7,6 +7,7 @@ import '../pages/explore_page.dart';
 import '../pages/home_page.dart';
 import '../pages/network_spots_page.dart';
 import '../pages/profile_page.dart';
+import '../widgets/page_theme.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -16,6 +17,8 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
+  static const _accentColor = Color(0xFF00B8D9);
+
   int _selectedIndex = 0;
   late final List<Widget?> _pages = [const HomePage(), null, null, null, null];
 
@@ -34,52 +37,59 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final downloads = Get.find<DownloadController>();
-    return Scaffold(
-      body: SafeArea(
-        child: IndexedStack(
-          index: _selectedIndex,
-          children: [
-            for (final page in _pages) page ?? const SizedBox.shrink(),
-          ],
-        ),
-      ),
-      bottomNavigationBar: Obx(
-        () => NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: _selectPage,
-          destinations: [
-            const NavigationDestination(
-              icon: Icon(Icons.space_dashboard_outlined),
-              selectedIcon: Icon(Icons.space_dashboard),
-              label: 'Beranda',
-            ),
-            NavigationDestination(
-              icon: Badge(
-                isLabelVisible: downloads.activeCount > 0,
-                label: Text('${downloads.activeCount}'),
-                child: const Icon(Icons.downloading_outlined),
+    return PageTheme(
+      accentColor: _accentColor,
+      child: Builder(
+        builder: (context) {
+          final downloads = Get.find<DownloadController>();
+          return Scaffold(
+            body: SafeArea(
+              child: IndexedStack(
+                index: _selectedIndex,
+                children: [
+                  for (final page in _pages) page ?? const SizedBox.shrink(),
+                ],
               ),
-              selectedIcon: const Icon(Icons.downloading),
-              label: 'Unduhan',
             ),
-            const NavigationDestination(
-              icon: Icon(Icons.explore_outlined),
-              selectedIcon: Icon(Icons.explore),
-              label: 'Jelajah',
+            bottomNavigationBar: Obx(
+              () => NavigationBar(
+                selectedIndex: _selectedIndex,
+                onDestinationSelected: _selectPage,
+                destinations: [
+                  const NavigationDestination(
+                    icon: Icon(Icons.space_dashboard_outlined),
+                    selectedIcon: Icon(Icons.space_dashboard),
+                    label: 'Beranda',
+                  ),
+                  NavigationDestination(
+                    icon: Badge(
+                      isLabelVisible: downloads.activeCount > 0,
+                      label: Text('${downloads.activeCount}'),
+                      child: const Icon(Icons.downloading_outlined),
+                    ),
+                    selectedIcon: const Icon(Icons.downloading),
+                    label: 'Unduhan',
+                  ),
+                  const NavigationDestination(
+                    icon: Icon(Icons.explore_outlined),
+                    selectedIcon: Icon(Icons.explore),
+                    label: 'Jelajah',
+                  ),
+                  const NavigationDestination(
+                    icon: Icon(Icons.location_on_outlined),
+                    selectedIcon: Icon(Icons.location_on),
+                    label: 'Lokasi',
+                  ),
+                  const NavigationDestination(
+                    icon: Icon(Icons.person_outline),
+                    selectedIcon: Icon(Icons.person),
+                    label: 'Profil',
+                  ),
+                ],
+              ),
             ),
-            const NavigationDestination(
-              icon: Icon(Icons.location_on_outlined),
-              selectedIcon: Icon(Icons.location_on),
-              label: 'Lokasi',
-            ),
-            const NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
-              label: 'Profil',
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

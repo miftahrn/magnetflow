@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'app.dart';
 import 'controllers/download_controller.dart';
@@ -9,6 +10,7 @@ import 'data/services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('id_ID');
   Get.put(DatabaseService(), permanent: true);
   Get.put(NotificationService(), permanent: true);
   Get.put(DownloadController(), permanent: true);

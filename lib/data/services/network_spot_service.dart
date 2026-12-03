@@ -45,10 +45,11 @@ class NetworkSpotService {
   NetworkSpotService({http.Client? client}) : _client = client ?? http.Client();
 
   static const _endpoints = [
+    'https://ovp.dresel.systems/api-as/interpreter',
     'https://overpass-api.de/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
   ];
-  static const _requestTimeout = Duration(seconds: 30);
+  static const _requestTimeout = Duration(seconds: 20);
   final http.Client _client;
 
   void close() => _client.close();
@@ -133,13 +134,13 @@ class NetworkSpotService {
   String _buildQuery(Position position) {
     const queryRadius = 4500;
     return '''
-[out:json][timeout:20];
+[out:json][timeout:15];
 (
   node(around:$queryRadius,${position.latitude},${position.longitude})[amenity~"cafe|library|coworking_space|internet_cafe"];
   way(around:$queryRadius,${position.latitude},${position.longitude})[amenity~"cafe|library|coworking_space|internet_cafe"];
   relation(around:$queryRadius,${position.latitude},${position.longitude})[amenity~"cafe|library|coworking_space|internet_cafe"];
 );
-out center tags;
+out center tags 30;
 ''';
   }
 

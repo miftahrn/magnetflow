@@ -255,11 +255,11 @@ class DownloadController extends GetxController {
       _cancelTimer(id);
       return;
     }
-    final progress = (item.progress + 0.025).clamp(0, 1).toDouble();
+    final progress = (item.progress + 0.05).clamp(0, 1).toDouble();
     final complete = progress >= 1;
     final updated = item.copyWith(
       progress: progress,
-      speed: complete ? 0 : (item.fileSize * 0.025).round(),
+      speed: complete ? 0 : (item.fileSize * 0.05).round(),
       status: complete ? DownloadStatus.completed : DownloadStatus.downloading,
       completedAt: complete ? DateTime.now() : null,
     );

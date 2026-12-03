@@ -6,6 +6,7 @@ import '../controllers/settings_controller.dart';
 import '../data/models/download_item.dart';
 import '../utils/formatters.dart';
 import '../widgets/download_card.dart';
+import '../widgets/page_theme.dart';
 import 'download_detail_page.dart';
 import 'downloads_page.dart';
 import 'explore_page.dart';
@@ -14,175 +15,194 @@ import 'history_page.dart';
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
+  static const _accentColor = Color(0xFF00B8D9);
+
   @override
   Widget build(BuildContext context) {
-    final downloads = Get.find<DownloadController>();
-    final settings = Get.find<SettingsController>();
-    final theme = Theme.of(context);
-    return Obx(() {
-      final recent = downloads.downloads.take(3).toList();
-      return RefreshIndicator(
-        onRefresh: downloads.initialize,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary,
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Icon(Icons.bolt, color: theme.colorScheme.onPrimary),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    return PageTheme(
+      accentColor: _accentColor,
+      child: Builder(
+        builder: (context) {
+          final downloads = Get.find<DownloadController>();
+          final settings = Get.find<SettingsController>();
+          final theme = Theme.of(context);
+          return Obx(() {
+            final recent = downloads.downloads.take(3).toList();
+            return RefreshIndicator(
+              onRefresh: downloads.initialize,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                children: [
+                  Row(
                     children: [
-                      Text(
-                        'MagnetFlow',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
+                      Container(
+                        width: 46,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary,
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: Icon(
+                          Icons.bolt,
+                          color: theme.colorScheme.onPrimary,
                         ),
                       ),
-                      Text(
-                        'Lite · Simulator unduhan',
-                        style: theme.textTheme.bodySmall,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'MagnetFlow',
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              'Lite · Simulator unduhan',
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Riwayat',
+                        onPressed: () => Get.to(() => const HistoryPage()),
+                        icon: const Icon(Icons.history),
                       ),
                     ],
                   ),
-                ),
-                IconButton(
-                  tooltip: 'Riwayat',
-                  onPressed: () => Get.to(() => const HistoryPage()),
-                  icon: const Icon(Icons.history),
-                ),
-              ],
-            ),
-            Text(
-              'Halo, ${settings.displayName.value.split(' ').first} 👋',
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              'Pantau progres unduhan simulasi Anda.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 20),
-            _HeroPanel(downloads: downloads),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                Expanded(
-                  child: _StatisticCard(
-                    icon: Icons.downloading,
-                    label: 'Aktif',
-                    value: '${downloads.activeCount}',
-                    color: theme.colorScheme.primary,
+                  Text(
+                    'Halo, ${settings.displayName.value.split(' ').first} 👋',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _StatisticCard(
-                    icon: Icons.check_circle_outline,
-                    label: 'Selesai',
-                    value: '${downloads.completedCount}',
-                    color: const Color(0xFF1E9B72),
+                  const SizedBox(height: 5),
+                  Text(
+                    'Pantau progres unduhan simulasi Anda.',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _StatisticCard(
-                    icon: Icons.error_outline,
-                    label: 'Gagal',
-                    value: '${downloads.failedCount}',
-                    color: const Color(0xFFE56B5D),
+                  const SizedBox(height: 20),
+                  _HeroPanel(downloads: downloads),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _StatisticCard(
+                          icon: Icons.downloading,
+                          label: 'Aktif',
+                          value: '${downloads.activeCount}',
+                          color: theme.colorScheme.primary,
+                          backgroundColor: theme.colorScheme.primaryContainer,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _StatisticCard(
+                          icon: Icons.check_circle_outline,
+                          label: 'Selesai',
+                          value: '${downloads.completedCount}',
+                          color: const Color(0xFF1E9B72),
+                          backgroundColor: theme.colorScheme.tertiaryContainer,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _StatisticCard(
+                          icon: Icons.error_outline,
+                          label: 'Gagal',
+                          value: '${downloads.failedCount}',
+                          color: const Color(0xFFE56B5D),
+                          backgroundColor: theme.colorScheme.errorContainer,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 22),
-            Text(
-              'Aksi cepat',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.tonalIcon(
-                    onPressed: () => _addSampleDownload(context, downloads),
-                    icon: const Icon(Icons.add_circle_outline),
-                    label: const Text('Simulasi contoh'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => Get.to(() => const ExplorePage()),
-                    icon: const Icon(Icons.explore_outlined),
-                    label: const Text('Jelajah katalog'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 26),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Terbaru',
+                  const SizedBox(height: 22),
+                  Text(
+                    'Aksi cepat',
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                ),
-                TextButton(
-                  onPressed: () => Get.to(() => const HistoryPage()),
-                  child: const Text('Riwayat'),
-                ),
-                TextButton(
-                  onPressed: () => Get.to(() => const DownloadsPage()),
-                  child: const Text('Semua'),
-                ),
-              ],
-            ),
-            if (downloads.initializationError.value.isNotEmpty)
-              _StorageError(
-                message: downloads.initializationError.value,
-                onRetry: downloads.initialize,
-              ),
-            if (recent.isEmpty)
-              const _EmptyDownloads()
-            else
-              ...recent.map(
-                (item) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: DownloadCard(
-                    item: item,
-                    onOpen: () =>
-                        Get.to(() => DownloadDetailPage(downloadId: item.id)),
-                    onPause: () => downloads.pauseDownload(item.id),
-                    onResume: () => downloads.resumeDownload(item.id),
-                    onCancel: () => _confirmCancel(context, item, downloads),
-                    onRetry: () => downloads.retryDownload(item.id),
-                    onRemove: () => _confirmRemove(context, item, downloads),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.tonalIcon(
+                          onPressed: () =>
+                              _addSampleDownload(context, downloads),
+                          icon: const Icon(Icons.add_circle_outline),
+                          label: const Text('Simulasi contoh'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => Get.to(() => const ExplorePage()),
+                          icon: const Icon(Icons.explore_outlined),
+                          label: const Text('Jelajah katalog'),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
+                  const SizedBox(height: 26),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Terbaru',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => Get.to(() => const HistoryPage()),
+                        child: const Text('Riwayat'),
+                      ),
+                      TextButton(
+                        onPressed: () => Get.to(() => const DownloadsPage()),
+                        child: const Text('Semua'),
+                      ),
+                    ],
+                  ),
+                  if (downloads.initializationError.value.isNotEmpty)
+                    _StorageError(
+                      message: downloads.initializationError.value,
+                      onRetry: downloads.initialize,
+                    ),
+                  if (recent.isEmpty)
+                    const _EmptyDownloads()
+                  else
+                    ...recent.map(
+                      (item) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: DownloadCard(
+                          item: item,
+                          onOpen: () => Get.to(
+                            () => DownloadDetailPage(downloadId: item.id),
+                          ),
+                          onPause: () => downloads.pauseDownload(item.id),
+                          onResume: () => downloads.resumeDownload(item.id),
+                          onCancel: () =>
+                              _confirmCancel(context, item, downloads),
+                          onRetry: () => downloads.retryDownload(item.id),
+                          onRemove: () =>
+                              _confirmRemove(context, item, downloads),
+                        ),
+                      ),
+                    ),
+                ],
               ),
-          ],
-        ),
-      );
-    });
+            );
+          });
+        },
+      ),
+    );
   }
 
   Future<void> _confirmCancel(
@@ -332,15 +352,18 @@ class _StatisticCard extends StatelessWidget {
     required this.label,
     required this.value,
     required this.color,
+    required this.backgroundColor,
   });
   final IconData icon;
   final String label;
   final String value;
   final Color color;
+  final Color backgroundColor;
 
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: backgroundColor,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
         child: Column(

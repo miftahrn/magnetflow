@@ -6,16 +6,21 @@ import 'package:get/get.dart';
 import '../data/models/digital_content.dart';
 import '../data/services/catalog_service.dart';
 import '../utils/formatters.dart';
+import '../widgets/page_theme.dart';
 import 'content_detail_page.dart';
 
 class ExplorePage extends StatefulWidget {
-  const ExplorePage({super.key});
+  const ExplorePage({this.catalogService, super.key});
+
+  final CatalogService? catalogService;
 
   @override
   State<ExplorePage> createState() => _ExplorePageState();
 }
 
 class _ExplorePageState extends State<ExplorePage> {
+  static const _accentColor = Color(0xFF00B8D9);
+
   static const _categories = <DigitalContentCategory?>[
     null,
     DigitalContentCategory.movies,
@@ -28,7 +33,7 @@ class _ExplorePageState extends State<ExplorePage> {
     DigitalContentCategory.otherFiles,
   ];
 
-  final _service = CatalogService();
+  late final _service = widget.catalogService ?? CatalogService();
   final _searchController = TextEditingController();
   List<DigitalContent> _contents = [];
   DigitalContentCategory? _selectedCategory;
@@ -104,185 +109,204 @@ class _ExplorePageState extends State<ExplorePage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final visible = _visibleContents;
-    final featured = visible.isEmpty ? null : visible.first;
-    final remaining = featured == null ? <DigitalContent>[] : visible.skip(1);
-
-    return RefreshIndicator(
-      onRefresh: _loadContents,
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+    return PageTheme(
+      accentColor: _accentColor,
+      child: Builder(
+        builder: (context) {
+          final theme = Theme.of(context);
+          final visible = _visibleContents;
+          final featured = visible.isEmpty ? null : visible.first;
+          final remaining = featured == null
+              ? <DigitalContent>[]
+              : visible.skip(1);
+          return Scaffold(
+            body: RefreshIndicator(
+              onRefresh: _loadContents,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Jelajah',
+                                      style: theme.textTheme.headlineSmall
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Katalog media dan berkas digital',
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            color: theme
+                                                .colorScheme
+                                                .onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Muat ulang katalog',
+                                onPressed: _loading ? null : _loadContents,
+                                icon: const Icon(Icons.refresh),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: _searchController,
+                            onChanged: (value) =>
+                                setState(() => _query = value),
+                            decoration: const InputDecoration(
+                              hintText: 'Cari judul, kategori, atau tahun',
+                              prefixIcon: Icon(Icons.search),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: 48,
+                      child: ListView.separated(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _categories.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 8),
+                        itemBuilder: (context, index) {
+                          final category = _categories[index];
+                          final selected = category == _selectedCategory;
+                          return ChoiceChip(
+                            label: Text(category?.label ?? 'Semua'),
+                            selected: selected,
+                            onSelected: selected
+                                ? null
+                                : (_) {
+                                    setState(
+                                      () => _selectedCategory = category,
+                                    );
+                                    unawaited(_loadContents());
+                                  },
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  if (_error != null)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                        child: _CatalogFallbackBanner(
+                          message: _error!,
+                          onRetry: _loading ? null : _loadContents,
+                        ),
+                      ),
+                    ),
+                  if (_loading)
+                    const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (visible.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _EmptyCatalog(
+                        query: _query,
+                        category: _selectedCategory,
+                        onClearSearch: _query.isEmpty
+                            ? null
+                            : () {
+                                _searchController.clear();
+                                setState(() => _query = '');
+                              },
+                      ),
+                    )
+                  else ...[
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                        child: Row(
                           children: [
-                            Text(
-                              'Jelajah',
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
+                            Expanded(
+                              child: Text(
+                                'Pilihan untuk Anda',
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 4),
                             Text(
-                              'Katalog media dan berkas digital',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                              _usingSampleData ? 'CONTOH' : 'INTERNET ARCHIVE',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.primary,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.6,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      IconButton(
-                        tooltip: 'Muat ulang katalog',
-                        onPressed: _loading ? null : _loadContents,
-                        icon: const Icon(Icons.refresh),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _searchController,
-                    onChanged: (value) => setState(() => _query = value),
-                    decoration: const InputDecoration(
-                      hintText: 'Cari judul, kategori, atau tahun',
-                      prefixIcon: Icon(Icons.search),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: 48,
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                scrollDirection: Axis.horizontal,
-                itemCount: _categories.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  final category = _categories[index];
-                  final selected = category == _selectedCategory;
-                  return ChoiceChip(
-                    label: Text(category?.label ?? 'Semua'),
-                    selected: selected,
-                    onSelected: selected
-                        ? null
-                        : (_) {
-                            setState(() => _selectedCategory = category);
-                            unawaited(_loadContents());
-                          },
-                  );
-                },
-              ),
-            ),
-          ),
-          if (_error != null)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-                child: _CatalogFallbackBanner(
-                  message: _error!,
-                  onRetry: _loading ? null : _loadContents,
-                ),
-              ),
-            ),
-          if (_loading)
-            const SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (visible.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: _EmptyCatalog(
-                query: _query,
-                category: _selectedCategory,
-                onClearSearch: _query.isEmpty
-                    ? null
-                    : () {
-                        _searchController.clear();
-                        setState(() => _query = '');
-                      },
-              ),
-            )
-          else ...[
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Pilihan untuk Anda',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
+                    if (featured != null)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: _FeaturedContent(
+                            content: featured,
+                            onTap: () => _openContent(featured),
+                          ),
+                        ),
+                      ),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
+                        child: Text(
+                          'Katalog · ${visible.length} item',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ),
-                    Text(
-                      _usingSampleData ? 'CONTOH' : 'INTERNET ARCHIVE',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.6,
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      sliver: SliverGrid(
+                        gridDelegate:
+                            const SliverGridDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 220,
+                              mainAxisExtent: 258,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 12,
+                            ),
+                        delegate: SliverChildBuilderDelegate(
+                          (context, index) => _ContentCard(
+                            content: remaining.elementAt(index),
+                            onTap: () =>
+                                _openContent(remaining.elementAt(index)),
+                          ),
+                          childCount: remaining.length,
+                        ),
                       ),
                     ),
                   ],
-                ),
+                ],
               ),
             ),
-            if (featured != null)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: _FeaturedContent(
-                    content: featured,
-                    onTap: () => _openContent(featured),
-                  ),
-                ),
-              ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
-                child: Text(
-                  'Katalog · ${visible.length} item',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-              sliver: SliverGrid(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 220,
-                  mainAxisExtent: 258,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) => _ContentCard(
-                    content: remaining.elementAt(index),
-                    onTap: () => _openContent(remaining.elementAt(index)),
-                  ),
-                  childCount: remaining.length,
-                ),
-              ),
-            ),
-          ],
-        ],
+          );
+        },
       ),
     );
   }

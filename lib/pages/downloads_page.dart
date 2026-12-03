@@ -4,85 +4,102 @@ import 'package:get/get.dart';
 import '../controllers/download_controller.dart';
 import '../data/models/download_item.dart';
 import '../widgets/download_card.dart';
+import '../widgets/page_theme.dart';
 import 'download_detail_page.dart';
 import 'history_page.dart';
 
 class DownloadsPage extends StatelessWidget {
   const DownloadsPage({super.key});
 
+  static const _accentColor = Color(0xFF00B8D9);
+
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<DownloadController>();
-    return Obx(() {
-      final items = controller.visibleDownloads;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 12, 12),
-            child: Row(
+    return PageTheme(
+      accentColor: const Color.fromARGB(255, 199, 143, 30),
+      child: Builder(
+        builder: (context) {
+          final controller = Get.find<DownloadController>();
+          return Obx(() {
+            final items = controller.visibleDownloads;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    'Unduhan',
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 12, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Unduhan',
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Riwayat',
+                        onPressed: () => Get.to(() => const HistoryPage()),
+                        icon: const Icon(Icons.history),
+                      ),
+                    ],
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Riwayat',
-                  onPressed: () => Get.to(() => const HistoryPage()),
-                  icon: const Icon(Icons.history),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: TextField(
+                    onChanged: controller.setSearch,
+                    decoration: const InputDecoration(
+                      hintText: 'Cari nama file',
+                      prefixIcon: Icon(Icons.search),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 6,
+                  ),
+                  child: Text(
+                    '${items.length} item · maks. ${DownloadController.maxConcurrentDownloads} simulasi bersamaan',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                Expanded(
+                  child: items.isEmpty
+                      ? _EmptySearch(
+                          isSearching: controller.searchQuery.isNotEmpty,
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                          itemCount: items.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 10),
+                          itemBuilder: (context, index) {
+                            final item = items[index];
+                            return DownloadCard(
+                              item: item,
+                              onOpen: () => Get.to(
+                                () => DownloadDetailPage(downloadId: item.id),
+                              ),
+                              onPause: () => controller.pauseDownload(item.id),
+                              onResume: () =>
+                                  controller.resumeDownload(item.id),
+                              onCancel: () =>
+                                  _confirmCancel(context, item, controller),
+                              onRetry: () => controller.retryDownload(item.id),
+                              onRemove: () =>
+                                  _confirmRemove(context, item, controller),
+                            );
+                          },
+                        ),
                 ),
               ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: TextField(
-              onChanged: controller.setSearch,
-              decoration: const InputDecoration(
-                hintText: 'Cari nama file',
-                prefixIcon: Icon(Icons.search),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-            child: Text(
-              '${items.length} item · maks. ${DownloadController.maxConcurrentDownloads} simulasi bersamaan',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-          Expanded(
-            child: items.isEmpty
-                ? _EmptySearch(isSearching: controller.searchQuery.isNotEmpty)
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-                    itemCount: items.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final item = items[index];
-                      return DownloadCard(
-                        item: item,
-                        onOpen: () => Get.to(
-                          () => DownloadDetailPage(downloadId: item.id),
-                        ),
-                        onPause: () => controller.pauseDownload(item.id),
-                        onResume: () => controller.resumeDownload(item.id),
-                        onCancel: () =>
-                            _confirmCancel(context, item, controller),
-                        onRetry: () => controller.retryDownload(item.id),
-                        onRemove: () =>
-                            _confirmRemove(context, item, controller),
-                      );
-                    },
-                  ),
-          ),
-        ],
-      );
-    });
+            );
+          });
+        },
+      ),
+    );
   }
 
   Future<void> _confirmCancel(

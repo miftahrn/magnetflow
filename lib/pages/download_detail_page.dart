@@ -4,85 +4,104 @@ import 'package:get/get.dart';
 import '../controllers/download_controller.dart';
 import '../data/models/download_item.dart';
 import '../utils/formatters.dart';
+import '../widgets/page_theme.dart';
 
 class DownloadDetailPage extends StatelessWidget {
   const DownloadDetailPage({required this.downloadId, super.key});
   final String downloadId;
 
+  static const _accentColor = Color(0xFF00B8D9);
+
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<DownloadController>();
-    return Scaffold(
-      appBar: AppBar(title: const Text('Detail simulasi')),
-      body: Obx(() {
-        final item = controller.findById(downloadId);
-        if (item == null) {
-          return const Center(child: Text('Item tidak ditemukan.'));
-        }
-        return ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Center(
-              child: Container(
-                width: 92,
-                height: 92,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(28),
-                ),
-                child: Icon(
-                  Icons.insert_drive_file_outlined,
-                  size: 46,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              item.name,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 7),
-            Text(
-              item.description.isEmpty
-                  ? 'Ini adalah simulasi, bukan file yang diunduh.'
-                  : item.description,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 24),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(18),
-                child: Column(
-                  children: [
-                    LinearProgressIndicator(value: item.progress, minHeight: 8),
-                    const SizedBox(height: 8),
-                    Text(
-                      '${(item.progress * 100).round()}% · ${_status(item)}',
+    return PageTheme(
+      accentColor: _accentColor,
+      child: Builder(
+        builder: (context) {
+          final controller = Get.find<DownloadController>();
+          return Scaffold(
+            appBar: AppBar(title: const Text('Detail simulasi')),
+            body: Obx(() {
+              final item = controller.findById(downloadId);
+              if (item == null) {
+                return const Center(child: Text('Item tidak ditemukan.'));
+              }
+              return ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  Center(
+                    child: Container(
+                      width: 92,
+                      height: 92,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                      child: Icon(
+                        Icons.insert_drive_file_outlined,
+                        size: 46,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
                     ),
-                    const Divider(height: 28),
-                    _DetailRow('Ukuran contoh', formatFileSize(item.fileSize)),
-                    _DetailRow(
-                      'Kecepatan simulasi',
-                      item.status == DownloadStatus.downloading
-                          ? formatSpeed(item.speed)
-                          : '-',
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    item.name,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 7),
+                  Text(
+                    item.description.isEmpty
+                        ? 'Ini adalah simulasi, bukan file yang diunduh.'
+                        : item.description,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 24),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        children: [
+                          LinearProgressIndicator(
+                            value: item.progress,
+                            minHeight: 8,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${(item.progress * 100).round()}% · ${_status(item)}',
+                          ),
+                          const Divider(height: 28),
+                          _DetailRow(
+                            'Ukuran contoh',
+                            formatFileSize(item.fileSize),
+                          ),
+                          _DetailRow(
+                            'Kecepatan simulasi',
+                            item.status == DownloadStatus.downloading
+                                ? formatSpeed(item.speed)
+                                : '-',
+                          ),
+                          _DetailRow('Sumber / referensi', item.source),
+                          _DetailRow('Mulai', formatDateTime(item.createdAt)),
+                          _DetailRow(
+                            'Selesai',
+                            formatDateTime(item.completedAt),
+                          ),
+                        ],
+                      ),
                     ),
-                    _DetailRow('Sumber / referensi', item.source),
-                    _DetailRow('Mulai', formatDateTime(item.createdAt)),
-                    _DetailRow('Selesai', formatDateTime(item.completedAt)),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            _Actions(item: item, controller: controller),
-          ],
-        );
-      }),
+                  ),
+                  const SizedBox(height: 18),
+                  _Actions(item: item, controller: controller),
+                ],
+              );
+            }),
+          );
+        },
+      ),
     );
   }
 

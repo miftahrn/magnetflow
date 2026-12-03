@@ -5,6 +5,7 @@ import '../controllers/download_controller.dart';
 import '../data/models/digital_content.dart';
 import '../data/services/catalog_service.dart';
 import '../utils/formatters.dart';
+import '../widgets/page_theme.dart';
 
 class ContentDetailPage extends StatefulWidget {
   const ContentDetailPage({required this.content, super.key});
@@ -16,6 +17,8 @@ class ContentDetailPage extends StatefulWidget {
 }
 
 class _ContentDetailPageState extends State<ContentDetailPage> {
+  static const _accentColor = Color(0xFF00B8D9);
+
   final _service = CatalogService();
   DigitalContentDetails? _details;
   DigitalContentFile? _selectedFile;
@@ -78,135 +81,146 @@ class _ContentDetailPageState extends State<ContentDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final content = widget.content;
-    final details = _details;
-    final description = details?.description ?? content.description;
-    final genre = details?.genre ?? content.genre;
-    final seriesTitle = details?.seriesTitle ?? content.seriesTitle;
-    final season = details?.season ?? content.season;
-    final episode = details?.episode ?? content.episode;
-    final isSample = content.isSampleData;
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('Detail konten')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        children: [
-          _ContentPoster(content: content),
-          const SizedBox(height: 18),
-          if (isSample)
-            Align(
-              alignment: Alignment.center,
-              child: _SampleBadge(colorScheme: theme.colorScheme),
-            ),
-          const SizedBox(height: 8),
-          Text(
-            content.title,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Center(child: _CategoryBadge(category: content.category)),
-          const SizedBox(height: 18),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    description ?? 'Deskripsi tidak tersedia dari sumber.',
-                    style: theme.textTheme.bodyMedium,
+    return PageTheme(
+      accentColor: _accentColor,
+      child: Builder(
+        builder: (context) {
+          final theme = Theme.of(context);
+          final content = widget.content;
+          final details = _details;
+          final description = details?.description ?? content.description;
+          final genre = details?.genre ?? content.genre;
+          final seriesTitle = details?.seriesTitle ?? content.seriesTitle;
+          final season = details?.season ?? content.season;
+          final episode = details?.episode ?? content.episode;
+          final isSample = content.isSampleData;
+          return Scaffold(
+            appBar: AppBar(title: const Text('Detail konten')),
+            body: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+              children: [
+                _ContentPoster(content: content),
+                const SizedBox(height: 18),
+                if (isSample)
+                  Align(
+                    alignment: Alignment.center,
+                    child: _SampleBadge(colorScheme: theme.colorScheme),
                   ),
-                  const SizedBox(height: 16),
-                  _DetailRow('Kategori', content.category.label),
-                  if (content.year != null) _DetailRow('Tahun', content.year!),
-                  if (genre != null) _DetailRow('Genre / subjek', genre),
-                  if (seriesTitle != null) _DetailRow('Serial', seriesTitle),
-                  if (season != null) _DetailRow('Musim', season),
-                  if (episode != null) _DetailRow('Episode', episode),
-                  _DetailRow('Sumber', content.source),
-                  if (details?.rights != null)
-                    _DetailRow('Lisensi / hak', details!.rights!),
-                  if (!isSample) ...[
-                    const SizedBox(height: 8),
-                    SelectableText(
-                      'https://archive.org/details/${content.id}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.primary,
+                const SizedBox(height: 8),
+                Text(
+                  content.title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Center(child: _CategoryBadge(category: content.category)),
+                const SizedBox(height: 18),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          description ??
+                              'Deskripsi tidak tersedia dari sumber.',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        const SizedBox(height: 16),
+                        _DetailRow('Kategori', content.category.label),
+                        if (content.year != null)
+                          _DetailRow('Tahun', content.year!),
+                        if (genre != null) _DetailRow('Genre / subjek', genre),
+                        if (seriesTitle != null)
+                          _DetailRow('Serial', seriesTitle),
+                        if (season != null) _DetailRow('Musim', season),
+                        if (episode != null) _DetailRow('Episode', episode),
+                        _DetailRow('Sumber', content.source),
+                        if (details?.rights != null)
+                          _DetailRow('Lisensi / hak', details!.rights!),
+                        if (!isSample) ...[
+                          const SizedBox(height: 8),
+                          SelectableText(
+                            'https://archive.org/details/${content.id}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                if (_error != null)
+                  Card(
+                    color: theme.colorScheme.errorContainer,
+                    child: ListTile(
+                      leading: const Icon(Icons.cloud_off_outlined),
+                      title: Text(_error!),
+                      trailing: IconButton(
+                        tooltip: 'Coba lagi',
+                        onPressed: _loading ? null : _loadDetails,
+                        icon: const Icon(Icons.refresh),
                       ),
                     ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          if (_error != null)
-            Card(
-              color: theme.colorScheme.errorContainer,
-              child: ListTile(
-                leading: const Icon(Icons.cloud_off_outlined),
-                title: Text(_error!),
-                trailing: IconButton(
-                  tooltip: 'Coba lagi',
-                  onPressed: _loading ? null : _loadDetails,
-                  icon: const Icon(Icons.refresh),
-                ),
-              ),
-            ),
-          if (_loading)
-            const Padding(
-              padding: EdgeInsets.all(22),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else
-            _FilesSection(
-              files: details?.files ?? const [],
-              selectedFile: _selectedFile,
-              onSelected: (file) => setState(() => _selectedFile = file),
-              isSample: isSample,
-            ),
-          const SizedBox(height: 12),
-          Card(
-            color: theme.colorScheme.surfaceContainerLow,
-            child: const ListTile(
-              leading: Icon(Icons.info_outline),
-              title: Text('Unduhan tidak dilakukan'),
-              subtitle: Text(
-                'Tombol di bawah hanya membuat simulasi pada antrean MagnetFlow.',
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          FilledButton.icon(
-            onPressed: _adding ? null : _addToQueue,
-            icon: _adding
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                if (_loading)
+                  const Padding(
+                    padding: EdgeInsets.all(22),
+                    child: Center(child: CircularProgressIndicator()),
                   )
-                : const Icon(Icons.add_to_queue),
-            label: Text(
-              _adding ? 'Menambahkan...' : 'Tambahkan ke antrean simulasi',
+                else
+                  _FilesSection(
+                    files: details?.files ?? const [],
+                    selectedFile: _selectedFile,
+                    onSelected: (file) => setState(() => _selectedFile = file),
+                    isSample: isSample,
+                  ),
+                const SizedBox(height: 12),
+                Card(
+                  color: theme.colorScheme.surfaceContainerLow,
+                  child: const ListTile(
+                    leading: Icon(Icons.info_outline),
+                    title: Text('Unduhan tidak dilakukan'),
+                    subtitle: Text(
+                      'Tombol di bawah hanya membuat simulasi pada antrean MagnetFlow.',
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: _adding ? null : _addToQueue,
+                  icon: _adding
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.add_to_queue),
+                  label: Text(
+                    _adding
+                        ? 'Menambahkan...'
+                        : 'Tambahkan ke antrean simulasi',
+                  ),
+                ),
+                if (!isSample)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: Text(
+                      'Internet Archive memuat item dengan status hak yang beragam. '
+                      'Periksa lisensi dan izin pada halaman sumber sebelum memakai '
+                      'kontennya.',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+              ],
             ),
-          ),
-          if (!isSample)
-            Padding(
-              padding: const EdgeInsets.only(top: 14),
-              child: Text(
-                'Internet Archive memuat item dengan status hak yang beragam. '
-                'Periksa lisensi dan izin pada halaman sumber sebelum memakai '
-                'kontennya.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall,
-              ),
-            ),
-        ],
+          );
+        },
       ),
     );
   }
